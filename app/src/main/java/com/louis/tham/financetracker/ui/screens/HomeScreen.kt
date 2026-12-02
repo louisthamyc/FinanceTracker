@@ -1,14 +1,17 @@
 package com.louis.tham.financetracker.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -22,12 +25,14 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -38,9 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.louis.tham.financetracker.R
@@ -49,6 +56,9 @@ import com.louis.tham.financetracker.core.models.entity.TransactionEntity
 import com.louis.tham.financetracker.core.models.entity.calculateTotalNetBalance
 import com.louis.tham.financetracker.core.mvi.contracts.HomeState
 import com.louis.tham.financetracker.core.mvi.viewmodels.HomeViewModel
+import com.louis.tham.financetracker.ui.theme.FinanceCanvas
+import com.louis.tham.financetracker.ui.theme.FinanceInk
+import com.louis.tham.financetracker.ui.theme.FinanceMint
 import com.louis.tham.financetracker.ui.theme.FinanceTrackerTheme
 import com.louis.tham.financetracker.ui.theme.expense
 import com.louis.tham.financetracker.ui.theme.income
@@ -104,15 +114,17 @@ fun HomeContent(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.transactions)) }) },
+        containerColor = FinanceCanvas,
+        topBar = { TopAppBar(title = { Text("Your money", fontWeight = FontWeight.SemiBold) }) },
         floatingActionButton = {
             FloatingActionButton(
+                containerColor = FinanceInk,
                 onClick = onClick,
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = "Add Transaction",
-                    tint = Color.Black
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
         },
@@ -123,37 +135,98 @@ fun HomeContent(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            Text(stringResource(R.string.financial_summary))
+            Text(
+                "OVERVIEW",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.2.sp
+            )
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
+                    .padding(top = 10.dp, bottom = 18.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = FinanceInk)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp)
+                        .padding(22.dp)
                 ) {
-                    Text(stringResource(R.string.total_net_balance))
+                    Text(
+                        stringResource(R.string.total_net_balance),
+                        color = Color.White.copy(alpha = .72f),
+                        style = MaterialTheme.typography.titleSmall
+                    )
                     Text(
                         "RM ${String.format(Locale.US, "%.2f", totalNetBalance)}",
-                        color = if (totalNetBalance > BigDecimal.ZERO)
-                            MaterialTheme.colorScheme.income
-                        else
-                            MaterialTheme.colorScheme.expense
-
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 6.dp)
                     )
-                    Text(stringResource(R.string.current_month), modifier = Modifier.padding(top = 12.dp))
-                    Text("RM ${String.format(Locale.US, "%.2f", currentMonthTotal)}")
+                    Surface(
+                        color = Color.White.copy(alpha = .12f),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.padding(top = 18.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "THIS MONTH",
+                                    color = Color.White.copy(alpha = .68f),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = 1.sp
+                                )
+                                Text(
+                                    "RM ${String.format(Locale.US, "%.2f", currentMonthTotal)}",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Icon(
+                                Icons.Default.AttachMoney,
+                                contentDescription = null,
+                                tint = FinanceMint,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                    }
                 }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Spending activity",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Last 6 months",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(250.dp)
-                    .padding(vertical = 8.dp)
+                    .padding(top = 10.dp, bottom = 22.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 val incomeColor = MaterialTheme.colorScheme.income
                 val expenseColor = MaterialTheme.colorScheme.expense
@@ -179,12 +252,52 @@ fun HomeContent(
                     )
                 }
             }
-            Text("Recent Transactions", modifier = Modifier.padding(bottom = 4.dp))
+            Text(
+                "Recent transactions",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
+            if (state.transactionList.isEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Default.Receipt,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp)
+                        )
+                        Text(
+                            "No transactions yet",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                        Text(
+                            "Add your first transaction to see it here.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
             state.transactionList.takeLast(5).forEach { transactionEntity ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 5.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     onClick = {
                         onTransactionClick(transactionEntity.id.toString())
                     }
@@ -192,26 +305,43 @@ fun HomeContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val modifier = Modifier.weight(1f)
                         Icon(
                             imageVector = mapCategoryToIcon(transactionEntity.category),
                             modifier = Modifier
-                                .height(34.dp)
-                                .width(34.dp),
+                                .size(42.dp)
+                                .background(FinanceMint, CircleShape)
+                                .padding(9.dp),
                             contentDescription = "Category"
                         )
                         Column(
                             modifier = modifier.padding(horizontal = 12.dp)
                         ) {
-                            Text(transactionEntity.title)
-                            Text(transactionEntity.date)
+                            Text(
+                                transactionEntity.title,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                            Text(
+                                "${transactionEntity.category} · ${transactionEntity.date}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
                         }
                         Text(
-                            "RM ${String.format(Locale.US, "%.2f", transactionEntity.amount)}",
+                            "${if (transactionEntity.type == TransactionType.INCOME.name) "+" else "−"}RM ${
+                                String.format(
+                                    Locale.US,
+                                    "%.2f",
+                                    transactionEntity.amount
+                                )
+                            }",
                             textAlign = TextAlign.End,
+                            fontWeight = FontWeight.SemiBold,
                             color = if (transactionEntity.type == TransactionType.INCOME.name) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense
                         )
                         Icon(

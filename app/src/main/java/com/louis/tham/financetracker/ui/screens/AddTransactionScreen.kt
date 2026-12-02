@@ -7,18 +7,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -27,11 +34,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -47,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,7 +70,10 @@ import com.louis.tham.financetracker.core.mvi.contracts.AddTransactionIntent
 import com.louis.tham.financetracker.core.mvi.contracts.AddTransactionState
 import com.louis.tham.financetracker.core.mvi.contracts.TransactionField
 import com.louis.tham.financetracker.core.mvi.viewmodels.AddTransactionViewModel
+import com.louis.tham.financetracker.ui.theme.FinanceCanvas
 import com.louis.tham.financetracker.ui.theme.FinanceTrackerTheme
+import com.louis.tham.financetracker.ui.theme.expense
+import com.louis.tham.financetracker.ui.theme.income
 import com.louis.tham.financetracker.utils.DateUtil
 
 @Composable
@@ -104,26 +118,22 @@ fun AddTransactionContent(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.add_transaction)) }, navigationIcon = {
-            IconButton(onClick = onNavigateBack) {
-                Icon(
-                    Icons.AutoMirrored.Default.ArrowBack,
-                    contentDescription = "Back"
+        containerColor = FinanceCanvas,
+        topBar = {
+            TopAppBar(title = {
+                Text(
+                    stringResource(R.string.add_transaction),
+                    fontWeight = FontWeight.SemiBold
                 )
-            }
-        }) },
-        bottomBar = {
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                onClick = {
-                    onIntent(AddTransactionIntent.OnSaveClicked)
+            }, navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(
+                        Icons.AutoMirrored.Default.ArrowBack,
+                        contentDescription = "Back"
+                    )
                 }
-            ) {
-                Text(stringResource(R.string.save))
-            }
-        }
+            })
+        },
     ) { paddingValues ->
         if (state.isLoading) {
             Box(
@@ -157,9 +167,69 @@ fun AddTransactionContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text(
+                "Capture the details",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                "TRANSACTION TYPE",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                radioOptions.forEach { type ->
+                    val selected = type == state.type
+                    val tint =
+                        if (type == TransactionType.INCOME) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .selectable(
+                                selected,
+                                onClick = { onIntent(AddTransactionIntent.OnTypeSelected(type)) },
+                                role = Role.RadioButton
+                            ),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) tint.copy(alpha = .12f) else MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (selected) tint.copy(alpha = .55f) else MaterialTheme.colorScheme.outlineVariant
+                        )
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Text(
+                                type.name.lowercase().replaceFirstChar { it.uppercase() },
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (selected) tint else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                "BASIC DETAILS",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp)
+            )
             val isTitleError = state.invalidFields.contains(TransactionField.TITLE)
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
@@ -169,13 +239,21 @@ fun AddTransactionContent(
                     onIntent(AddTransactionIntent.OnTitleChanged(it))
                 },
                 singleLine = true,
-                isError = isTitleError
+                isError = isTitleError,
+                shape = RoundedCornerShape(16.dp)
             )
             val isAmountError = state.invalidFields.contains(TransactionField.AMOUNT)
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = state.amount,
                 label = { Text(stringResource(R.string.amount)) },
+                leadingIcon = {
+                    Text(
+                        "RM",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 onValueChange = {
                     onIntent(AddTransactionIntent.OnAmountChanged(it))
                 },
@@ -183,7 +261,8 @@ fun AddTransactionContent(
                     keyboardType = KeyboardType.Decimal
                 ),
                 singleLine = true,
-                isError = isAmountError
+                isError = isAmountError,
+                shape = RoundedCornerShape(16.dp)
             )
             val isCategoryError = state.invalidFields.contains(TransactionField.CATEGORY)
             DropdownMenuOutlinedTextField(
@@ -195,47 +274,49 @@ fun AddTransactionContent(
                 modifier = Modifier.fillMaxWidth(),
                 value = state.date,
                 label = { Text(stringResource(R.string.date_time)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.CalendarMonth,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
                 onValueChange = {},
                 singleLine = true,
                 readOnly = true,
-                interactionSource = interactionSource
+                interactionSource = interactionSource,
+                shape = RoundedCornerShape(16.dp)
             )
-            Row(
-                modifier = Modifier.fillMaxWidth().selectableGroup()
-            ) {
-                radioOptions.forEach { type ->
-                    Row(
-                        Modifier
-                            .weight(1f)
-                            .selectable(
-                                selected = (type == state.type),
-                                onClick = { onIntent(AddTransactionIntent.OnTypeSelected(type)) },
-                                role = Role.RadioButton
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = (type == state.type),
-                            onClick = null
-                        )
-                        Text(
-                            text = type.name,
-                            modifier = Modifier.padding(start = 10.dp)
-                        )
-                    }
-                }
-            }
+            Text(
+                "NOTE",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp)
+            )
             OutlinedTextField(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .requiredHeight(150.dp),
+                    .requiredHeight(130.dp),
                 value = state.note,
                 label = { Text(stringResource(R.string.note)) },
                 onValueChange = {
                     onIntent(AddTransactionIntent.OnNoteChanged(it))
                 },
+                shape = RoundedCornerShape(16.dp),
+                placeholder = { Text("Add a note (optional)") }
             )
+            Spacer(Modifier.weight(1f))
+            FilledTonalButton(
+                onClick = onNavigateBack,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp, bottom = 8.dp)
+                    .height(45.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(stringResource(R.string.save))
+            }
         }
         TransactionDatePickerDialog(state, onIntent)
     }
@@ -268,16 +349,27 @@ fun DropdownMenuOutlinedTextField(
         }
     ) {
         OutlinedTextField(
-            modifier = Modifier.menuAnchor(
-                type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                enabled = true
-            ).fillMaxWidth(),
+            modifier = Modifier
+                .menuAnchor(
+                    type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                    enabled = true
+                )
+                .fillMaxWidth(),
             value = category,
             label = { Text(stringResource(R.string.category)) },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Payments,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+            trailingIcon = { Icon(Icons.Default.ExpandMore, contentDescription = null) },
             onValueChange = {},
             singleLine = true,
             isError = isCategoryError,
-            readOnly = true
+            readOnly = true,
+            shape = RoundedCornerShape(16.dp)
         )
         ExposedDropdownMenu(
             expanded = expanded,
@@ -298,7 +390,6 @@ fun DropdownMenuOutlinedTextField(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionDatePickerDialog(
     state: AddTransactionState,
