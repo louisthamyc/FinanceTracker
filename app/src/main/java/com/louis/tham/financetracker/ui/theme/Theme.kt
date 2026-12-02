@@ -1,10 +1,10 @@
 package com.louis.tham.financetracker.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -32,7 +32,9 @@ private val LightColorScheme = lightColorScheme(
     secondary = EmeraldSecondaryLight,
     tertiary = EmeraldTertiaryLight,
     background = EmeraldBackgroundLight,
-    surface = EmeraldSurfaceLight
+    surface = EmeraldSurfaceLight,
+    surfaceVariant = Color(0xFFE8F0EB),
+    onSurfaceVariant = Color(0xFF52635A)
 )
 
 val ColorScheme.income: Color
@@ -61,6 +63,11 @@ fun FinanceTrackerTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = Shapes(
+            small = androidx.compose.foundation.shape.RoundedCornerShape(12),
+            medium = androidx.compose.foundation.shape.RoundedCornerShape(20),
+            large = androidx.compose.foundation.shape.RoundedCornerShape(28)
+        ),
         content = content
     )
 }
